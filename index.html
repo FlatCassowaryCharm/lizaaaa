@@ -64,6 +64,45 @@ header{text-align:center;margin-bottom:2.5rem;position:relative}
 h1{font-size:clamp(1.7rem,4.5vw,2.8rem);margin-bottom:1rem;background:linear-gradient(135deg,#fff,#b9e8ff,#ffcc80);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;line-height:1.2}
 .subtitle{color:var(--text-secondary);font-size:clamp(.95rem,2.2vw,1.1rem);max-width:700px;margin:0 auto;line-height:1.6}
 
+/* ===== Плашка Wi-Fi ===== */
+.wifi-banner{
+  width:100%;max-width:1200px;
+  margin:0 auto 1.5rem;
+  background:linear-gradient(135deg,rgba(74,168,255,.18),rgba(125,211,255,.10));
+  border:1px solid rgba(90,200,255,.4);
+  border-left:4px solid var(--primary-color);
+  border-radius:12px;
+  padding:.8rem 1rem;
+  display:flex;align-items:center;gap:.8rem;
+  font-size:.88rem;line-height:1.45;
+  color:var(--text-color);
+  box-shadow:0 4px 18px rgba(0,0,0,.25);
+  animation:wifiBannerIn .5s ease;
+}
+@keyframes wifiBannerIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.wifi-banner .wifi-banner-icon{
+  flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+  background:var(--gradient);display:flex;align-items:center;justify-content:center;
+}
+.wifi-banner .wifi-banner-icon svg{width:20px;height:20px;fill:#fff}
+.wifi-banner .wifi-banner-text{flex:1}
+.wifi-banner .wifi-banner-text strong{color:var(--secondary-color);font-weight:800}
+.wifi-banner .wifi-banner-close{
+  flex:0 0 auto;width:28px;height:28px;border-radius:50%;
+  background:rgba(255,255,255,.08);border:none;color:var(--text-secondary);
+  font-size:1.1rem;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s ease,color .2s ease;
+  touch-action:manipulation;
+}
+.wifi-banner .wifi-banner-close:hover{background:rgba(255,255,255,.18);color:#fff}
+.wifi-banner.hidden{display:none}
+@media(max-width:480px){
+  .wifi-banner{font-size:.8rem;padding:.7rem .8rem;gap:.6rem}
+  .wifi-banner .wifi-banner-icon{width:28px;height:28px}
+  .wifi-banner .wifi-banner-icon svg{width:16px;height:16px}
+}
+
 /* Таймер */
 .timer-wrapper{background:var(--card-bg);border-radius:18px;padding:1.5rem 2rem;margin:2rem auto 3rem;max-width:640px;border:1px solid rgba(90,200,255,.25);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .timer-wrapper .label{font-size:.9rem;text-transform:uppercase;letter-spacing:2px;color:var(--text-secondary);margin-bottom:.6rem}
@@ -159,6 +198,18 @@ footer{margin-top:3rem;text-align:center;color:var(--text-secondary);font-size:.
 </style>
 </head>
 <body>
+
+<!-- Плашка Wi-Fi -->
+<div class="wifi-banner" id="wifi-banner" role="status">
+  <div class="wifi-banner-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 14.5c-1.6 0-3.1.6-4.2 1.7l1.4 1.4A4 4 0 0 1 12 16.5a4 4 0 0 1 2.8 1.1l1.4-1.4a6 6 0 0 0-4.2-1.7zm0-4c-2.8 0-5.3 1.1-7.1 2.9l1.4 1.4A8 8 0 0 1 12 12.5a8 8 0 0 1 5.7 2.3l1.4-1.4A10 10 0 0 0 12 10.5zm0-4C8.1 6.5 4.6 8 2 10.6l1.4 1.4A12 12 0 0 1 12 8.5a12 12 0 0 1 8.6 3.5L22 10.6A14 14 0 0 0 12 6.5z"/></svg>
+  </div>
+  <div class="wifi-banner-text">
+    <strong>Совет:</strong> для стабильной работы сайта подключитесь к Wi-Fi — с мобильного интернета страница может открываться медленно.
+  </div>
+  <button class="wifi-banner-close" id="wifi-banner-close" type="button" aria-label="Закрыть напоминание">×</button>
+</div>
+
 <div class="container">
   <header>
     <div class="logo">
@@ -312,28 +363,51 @@ footer{margin-top:3rem;text-align:center;color:var(--text-secondary);font-size:.
 
 <script>
 (function(){
+  'use strict';
+
+  // Закрытие плашки Wi-Fi
+  var wifiBanner = document.getElementById('wifi-banner');
+  var wifiClose  = document.getElementById('wifi-banner-close');
+
+  if (wifiClose) {
+    wifiClose.addEventListener('click', function(){
+      wifiBanner.classList.add('hidden');
+    });
+  }
+
+  // Таймер
+  var timerId = null;
   var endDate = new Date(2027,0,1,0,0,0).getTime();
-  var elDays=document.getElementById('days'),elHours=document.getElementById('hours'),
-      elMin=document.getElementById('minutes'),elSec=document.getElementById('seconds'),
-      box=document.getElementById('countdown'),timerId=null;
+  var elDays  = document.getElementById('days');
+  var elHours = document.getElementById('hours');
+  var elMin   = document.getElementById('minutes');
+  var elSec   = document.getElementById('seconds');
+  var box     = document.getElementById('countdown');
+
   function tick(){
-    var d=endDate-Date.now();
-    if(d<0){
-      box.innerHTML='<div style="color:var(--accent-color);font-size:1.3rem;font-weight:700;line-height:1.4;">🎉 ГОЛОСОВАНИЕ ЗАВЕРШЕНО<br><span style="color:#ffd28a;font-size:1rem;">РЕЗУЛЬТАТЫ 1 ЯНВАРЯ</span></div>';
-      if(timerId){clearInterval(timerId);timerId=null;}
+    var d = endDate - Date.now();
+    if (d < 0) {
+      box.innerHTML = '<div style="color:var(--accent-color);font-size:1.3rem;font-weight:700;line-height:1.4;">🎉 ГОЛОСОВАНИЕ ЗАВЕРШЕНО<br><span style="color:#ffd28a;font-size:1rem;">РЕЗУЛЬТАТЫ 1 ЯНВАРЯ</span></div>';
+      if (timerId) { clearInterval(timerId); timerId = null; }
       return;
     }
-    var s=Math.floor(d/1000);
-    elDays.textContent=String(Math.floor(s/86400)).padStart(2,'0');
-    elHours.textContent=String(Math.floor(s%86400/3600)).padStart(2,'0');
-    elMin.textContent=String(Math.floor(s%3600/60)).padStart(2,'0');
-    elSec.textContent=String(s%60).padStart(2,'0');
+    var s = Math.floor(d / 1000);
+    elDays.textContent  = String(Math.floor(s / 86400)).padStart(2, '0');
+    elHours.textContent = String(Math.floor(s % 86400 / 3600)).padStart(2, '0');
+    elMin.textContent   = String(Math.floor(s % 3600 / 60)).padStart(2, '0');
+    elSec.textContent   = String(s % 60).padStart(2, '0');
   }
+
   tick();
-  timerId=setInterval(tick,1000);
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden){ if(timerId){clearInterval(timerId);timerId=null;} }
-    else if(!timerId){ tick(); timerId=setInterval(tick,1000); }
+  timerId = setInterval(tick, 1000);
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+    } else if (!timerId) {
+      tick();
+      timerId = setInterval(tick, 1000);
+    }
   });
 })();
 </script>
